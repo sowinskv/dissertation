@@ -9,6 +9,7 @@ output:  results/fig_exp02_h4.pdf/.png        error vs spacing, with correlation
          results/fig_exp02_h4_penalty.pdf/.png  same runs with and without a spin penalty
                                                 (input: results/exp02_h4_penalty_results.csv)
          results/fig_exp02_h4_summary.pdf/.png  closing figure: best penalised HEA vs UCCSD, CCSD, HF
+--pl:    polish labels, decimal comma and no footer for the thesis text (saved with a _pl suffix)
 """
 
 import argparse
@@ -25,6 +26,27 @@ from src import plotstyle as ps  # noqa: E402
 from src.runlog import load  # noqa: E402
 
 BASE_NOTE = "H₄ chain, STO-3G, noiseless statevector."
+PL = "--pl" in sys.argv   # polish version for the thesis text
+SUFFIX = "_pl" if PL else ""
+
+
+def tr(en, pl):
+    return pl if PL else en
+
+
+def footer(fig, text):
+    """the thesis versions carry no footer: the caption in the text says it."""
+    if not PL:
+        ps.footer(fig, text)
+
+
+def layers_label(L):
+    return tr(f"{L} layer{'s' if L > 1 else ''}", f"{L} warstw{'a' if L == 1 else ('y' if L < 5 else '')}")
+
+
+CHEM = tr("chemical accuracy", "dokładność chemiczna")
+ERR = (tr("Error vs FCI", "Błąd względem FCI"), tr("mHa, log scale", "mHa, skala logarytmiczna"))
+XLAB = tr("Atom spacing d (Å)", "Odległość między atomami d (Å)")
 
 
 
@@ -59,7 +81,7 @@ def fig_error_vs_spacing(rows, best_l):
     # ---- panel 1: correlation strength ----
     ax1.plot(d, w, color=ps.theme()["ink"], lw=1.6, marker="o", markersize=3.5,
              markerfacecolor=ps.theme()["ink"], markeredgecolor=ps.theme()["surface"])
-    ps.panel_title(ax1, "HF weight in the exact state", "%")
+    ps.panel_title(ax1, tr("HF weight in the exact state", "Udział HF w stanie dokładnym"), "%")
     ax1.set_ylim(0, 110)
     ax1.set_yticks([0, 50, 100])
     ps.number_axis(ax1, "y", decimals=0)
@@ -67,7 +89,7 @@ def fig_error_vs_spacing(rows, best_l):
     # ---- panel 2: error vs FCI ----
     ps.log_axis(ax2, "y", every=1)
     ax2.set_ylim(1e-3, 2e3)
-    ps.threshold(ax2, ps.CHEM_ACC_MHA, "chemical accuracy", above=True)
+    ps.threshold(ax2, ps.CHEM_ACC_MHA, CHEM, above=True)
 
     ps.plot(ax2, d, hf, "HF")
     ps.plot(ax2, d, np.abs(cc), "CCSD")
@@ -80,19 +102,20 @@ def fig_error_vs_spacing(rows, best_l):
     ax2.vlines(d, lo, hi, color=ps.color("HEA"), lw=1.3, alpha=0.5, zorder=2)
     ps.plot(ax2, d, med, "HEA")
 
-    ps.panel_title(ax2, "Error vs FCI", "mHa, log scale")
-    ax2.set_xlabel("Atom spacing d (Å)")
+    ps.panel_title(ax2, *ERR)
+    ax2.set_xlabel(XLAB)
     ax2.set_xticks(d[::2])
     ps.number_axis(ax2, "x", decimals=1)
     ax2.set_xlim(d[0] - 0.08, d[-1] + 0.08)
 
-    ps.header(fig, "Error of approximate methods for the linear H₄\u00a0chain vs atom spacing",
+    ps.header(fig, tr("Error of approximate methods for the linear H₄\u00a0chain vs atom spacing",
+                      "Błąd metod przybliżonych dla liniowego łańcucha\u00a0H₄ w funkcji odległości"),
               key=["HF", "CCSD", "UCCSD", "HEA"])
-    ps.footer(fig, f"{BASE_NOTE} HEA: {best_l} layers, median and range of 5 random starts. "
+    footer(fig, f"{BASE_NOTE} HEA: {best_l} layers, median and range of 5 random starts. "
                    "Hollow diamonds: CCSD below the exact energy.")
     ps.end_labels(ax2, d[-1], [(hf[-1], "HF"), (abs(cc[-1]), "CCSD"),
                                (uc[-1], "UCCSD"), (med[-1], "HEA")])
-    ps.save(fig, OUT / "fig_exp02_h4")
+    ps.save(fig, OUT / f"fig_exp02_h4{SUFFIX}")
 
 
 def fig_cost(rows, layers):
@@ -112,30 +135,30 @@ def fig_cost(rows, layers):
     fig.subplots_adjust(wspace=0.12, right=0.95)
 
     for ax, x_hea, x_uc, title, xlim in (
-            (ax1, hea[:, 0], uc_cnot, "CNOT gates", (2, 4000)),
-            (ax2, hea[:, 1], uc_eval, "Circuit evaluations", (300, 3e6))):
+            (ax1, hea[:, 0], uc_cnot, tr("CNOT gates", "Bramki CNOT"), (2, 4000)),
+            (ax2, hea[:, 1], uc_eval, tr("Circuit evaluations", "Obliczenia obwodu w treningu"), (300, 3e6))):
         ps.log_axis(ax, "x", every=1)
         ps.log_axis(ax, "y", every=1)
         ax.set_xlim(*xlim)
         ax.set_ylim(1, 400)
-        ps.threshold(ax, ps.CHEM_ACC_MHA, "chemical accuracy")
+        ps.threshold(ax, ps.CHEM_ACC_MHA, CHEM)
         ps.plot(ax, x_hea, hea[:, 2], "HEA")
         ps.plot(ax, [x_uc], [uc_err], "UCCSD", markersize=7)
         for x, y, L in zip(x_hea, hea[:, 2], hea[:, 3]):
             ax.annotate(f"{int(L)}", (x, y), xytext=(6, 0), textcoords="offset points",
                         ha="left", va="center", fontsize=6.5, color=ps.theme()["ink_2"])
         ps.end_label(ax, x_uc, uc_err, "UCCSD", dx_pt=8)
-        ps.panel_title(ax, title, "log scale")
-    ax1.set_ylabel("Worst error on the curve (mHa)")
+        ps.panel_title(ax, title, tr("log scale", "skala logarytmiczna"))
+    ax1.set_ylabel(tr("Worst error on the curve (mHa)", "Największy błąd na krzywej (mHa)"))
 
-    ps.header(fig, "VQE accuracy vs circuit size and training cost, H₄\u00a0chain", key=["UCCSD", "HEA"])
-    ps.footer(fig, f"{BASE_NOTE} HEA: median of 5 random starts; numbers = layers.")
-    ps.save(fig, OUT / "fig_exp02_h4_cost")
+    ps.header(fig, tr("VQE accuracy vs circuit size and training cost, H₄\u00a0chain",
+                      "Dokładność VQE a rozmiar obwodu i koszt treningu, łańcuch\u00a0H₄"), key=["UCCSD", "HEA"])
+    footer(fig, f"{BASE_NOTE} HEA: median of 5 random starts; numbers = layers.")
+    ps.save(fig, OUT / f"fig_exp02_h4_cost{SUFFIX}")
 
 
-def fig_spin(spin_rows, layers, pl=False):
-    """energy error of every final HEA state against its total spin <S^2>; pl=True: polish labels, no footer, _pl suffix."""
-    tr = lambda en, p: p if pl else en
+def fig_spin(spin_rows, layers):
+    """energy error of every final HEA state against its total spin <S^2>."""
     t = ps.theme()
     floor = 1e-4
     hea = [r for r in spin_rows if r["method"] == "HEA"]
@@ -161,17 +184,16 @@ def fig_spin(spin_rows, layers, pl=False):
     ps.panel_title(ax, tr("Error vs FCI", "Błąd względem FCI"), tr("mHa, log scale", "mHa, skala logarytmiczna"))
 
     key = [Line2D([], [], ls="none", marker="o", markersize=4.5, markerfacecolor=c,
-                  markeredgecolor=ps.color("HEA"), markeredgewidth=0.5, label=tr(f"{L} layer{'s' if L > 1 else ''}",
-                                                            f"{L} warstw{'a' if L == 1 else ('y' if L < 5 else '')}"))
+                  markeredgecolor=ps.color("HEA"), markeredgewidth=0.5, label=layers_label(L))
            for L, c in zip(layers, ramp)]
     ps.header(fig, tr("Energy error vs total spin of the final HEA states, H₄\u00a0chain",
                       "Błąd energii a całkowity spin stanów końcowych HEA, łańcuch\u00a0H₄"), key=key)
     n_q = sum(1 for r in hea if r["is_eigenstate"] and r["spin"] == "quintet")
-    if not pl:   # the thesis version carries no footer: the caption in the text says it
+    if not PL:   # the thesis version carries no footer: the caption in the text says it
         ps.footer(fig, f"{BASE_NOTE} All 9 spacings, 5 random starts per depth; states rebuilt from the saved "
                        f"parameters. The {n_q} runs at S² = 6 are exact quintet eigenstates (many overlap). "
                        f"Errors below 10⁻⁴ mHa are drawn at the floor.")
-    ps.save(fig, OUT / f"fig_exp02_h4_spin{'_pl' if pl else ''}")
+    ps.save(fig, OUT / f"fig_exp02_h4_spin{SUFFIX}")
 
 
 def fig_penalty(rows):
@@ -195,7 +217,7 @@ def fig_penalty(rows):
         ax.set_ylim(*lim)
         ax.grid(axis="x", visible=False)
         ax.plot(lim, lim, color=t["muted"], lw=0.7, ls=(0, (1, 2)), zorder=1)
-        ps.threshold(ax, ps.CHEM_ACC_MHA, "chemical accuracy", x=0.02)
+        ps.threshold(ax, ps.CHEM_ACC_MHA, CHEM, x=0.02)
         for r in rows:
             if r["mu_Ha"] != mu:
                 continue
@@ -204,19 +226,21 @@ def fig_penalty(rows):
             ax.plot([x], [y], ls="none", marker="o", markersize=4.6, markerfacecolor=ramp[int(r["layers"])],
                     markeredgecolor=t["ink"] if c["quintet_trap"] else ps.color("HEA"),
                     markeredgewidth=1.1 if c["quintet_trap"] else 0.5, zorder=3)
-        ps.panel_title(ax, f"$\\mu$ = {mu:g} Ha", "error with penalty, mHa, log scale")
-        ax.set_xlabel("Error without penalty (mHa)")
+        ps.panel_title(ax, f"$\\mu$ = {format(mu, "g").replace(".", ",") if PL else format(mu, "g")} Ha",
+                       tr("error with penalty, mHa, log scale", "błąd z karą, mHa, skala logarytmiczna"))
+        ax.set_xlabel(tr("Error without penalty (mHa)", "Błąd bez kary (mHa)"))
 
     key_handles = [Line2D([], [], ls="none", marker="o", markersize=4.6, markerfacecolor=ramp[L],
-                          markeredgecolor=ps.color("HEA"), markeredgewidth=0.5, label=f"HEA, {L} layers")
+                          markeredgecolor=ps.color("HEA"), markeredgewidth=0.5, label=f"HEA, {layers_label(L)}")
                    for L in layers]
     key_handles.append(Line2D([], [], ls="none", marker="o", markersize=4.6, markerfacecolor="white",
-                              markeredgecolor=t["ink"], markeredgewidth=1.1, label="quintet trap without penalty"))
-    ps.header(fig, "Error with vs without a spin penalty, HEA on the H₄\u00a0chain", key=key_handles)
-    ps.footer(fig, f"{BASE_NOTE} Cost E + $\\mu$ S²; each point is one start, run with and without the "
+                              markeredgecolor=t["ink"], markeredgewidth=1.1, label=tr("quintet trap without penalty", "pułapka kwintetowa bez kary")))
+    ps.header(fig, tr("Error with vs without a spin penalty, HEA on the H₄\u00a0chain",
+                      "Błąd z karą za spin i bez niej, HEA dla łańcucha\u00a0H₄"), key=key_handles)
+    footer(fig, f"{BASE_NOTE} Cost E + $\\mu$ S²; each point is one start, run with and without the "
                    "penalty from the same parameters (d = 1.5-2.5 Å, 5 starts). Below the dotted diagonal "
                    "the penalty lowered the error. Errors below 10⁻⁴ mHa are drawn at the floor.")
-    ps.save(fig, OUT / "fig_exp02_h4_penalty")
+    ps.save(fig, OUT / f"fig_exp02_h4_penalty{SUFFIX}")
 
 
 def fig_summary(rows, pen_rows, layers=6, mu=0.1):
@@ -241,7 +265,7 @@ def fig_summary(rows, pen_rows, layers=6, mu=0.1):
     fig, ax = ps.figure(nrows=1, panel_height=3.2)
     ps.log_axis(ax, "y", every=1)
     ax.set_ylim(floor / 2, 2e3)
-    ps.threshold(ax, ps.CHEM_ACC_MHA, "chemical accuracy", above=True)
+    ps.threshold(ax, ps.CHEM_ACC_MHA, CHEM, above=True)
     ps.plot(ax, d, hf, "HF")
     ps.plot(ax, d, np.abs(cc), "CCSD")
     below = cc < 0
@@ -250,10 +274,10 @@ def fig_summary(rows, pen_rows, layers=6, mu=0.1):
             markerfacecolor=t["surface"], markeredgecolor=s["color"], markeredgewidth=1.2, zorder=6)
     ps.plot(ax, d, uc, "UCCSD")
     ax.vlines(d, best, worst, color=ps.color("HEA"), lw=1.3, alpha=0.45, zorder=2)
-    ps.plot(ax, d, best, "HEA", label="VQE-HEA + spin penalty, best of 5")
+    ps.plot(ax, d, best, "HEA", label=tr("VQE-HEA + spin penalty, best of 5", "VQE-HEA + kara za spin, najlepszy z 5"))
 
-    ps.panel_title(ax, "Error vs FCI", "mHa, log scale")
-    ax.set_xlabel("Atom spacing d (Å)")
+    ps.panel_title(ax, *ERR)
+    ax.set_xlabel(XLAB)
     ax.set_xticks(d[::2])
     ps.number_axis(ax, "x", decimals=1)
     ax.set_xlim(d[0] - 0.08, d[-1] + 0.08)
@@ -261,27 +285,24 @@ def fig_summary(rows, pen_rows, layers=6, mu=0.1):
     hs = ps.style("HEA")
     hea_key = Line2D([], [], color=hs["color"], marker=hs["marker"], markersize=4.5, lw=1.6,
                      markerfacecolor=hs["color"], markeredgecolor=t["surface"],
-                     label="VQE-HEA + spin penalty, best of 5")
-    ps.header(fig, "Error vs FCI along the H₄ chain: spin-penalised HEA, UCCSD and CCSD",
+                     label=tr("VQE-HEA + spin penalty, best of 5", "VQE-HEA + kara za spin, najlepszy z 5"))
+    ps.header(fig, tr("Error vs FCI along the H₄ chain: spin-penalised HEA, UCCSD and CCSD",
+                      "Błąd względem FCI wzdłuż łańcucha H₄: HEA z karą za spin, UCCSD i CCSD"),
               key=["HF", "CCSD", "UCCSD", hea_key])
-    ps.footer(fig, f"{BASE_NOTE} HEA: {layers} layers, cost E + $\\mu$ S² with $\\mu$ = {mu:g} Ha, "
+    footer(fig, f"{BASE_NOTE} HEA: {layers} layers, cost E + $\\mu$ S² with $\\mu$ = {mu:g} Ha, "
                    "best of 5 random starts, bars span all 5. Hollow diamonds: CCSD below the exact "
                    "energy. Errors below 10⁻⁴ mHa are drawn at the floor.")
     ps.end_labels(ax, d[-1], [(hf[-1], "HF"), (abs(cc[-1]), "CCSD"), (uc[-1], "UCCSD"),
-                              (best[-1], "HEA + penalty")])
-    ps.save(fig, OUT / "fig_exp02_h4_summary")
+                              (best[-1], tr("HEA + penalty", "HEA + kara"))])
+    ps.save(fig, OUT / f"fig_exp02_h4_summary{SUFFIX}")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--csv", default=OUT / "exp02_h4_results.csv")
-    parser.add_argument("--pl", action="store_true", help="only the spin figure, polish labels, for the thesis text")
+    parser.add_argument("--pl", action="store_true", help="polish labels, no footer, for the thesis text")
     args = parser.parse_args()
-    ps.use(decimal_comma=args.pl)
-    if args.pl:
-        layers = sorted({int(r["layers"]) for r in load(args.csv) if r["method"] == "HEA"})
-        fig_spin(load(OUT / "exp02_h4_spin_results.csv"), layers, pl=True)
-        return
+    ps.use(decimal_comma=PL)
     rows = load(args.csv)
     layers = sorted({int(r["layers"]) for r in rows if r["method"] == "HEA"})
     fig_error_vs_spacing(rows, max(layers))
