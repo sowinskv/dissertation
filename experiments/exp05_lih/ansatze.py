@@ -19,8 +19,9 @@ training uses src.fastsim (exact numpy statevector; UCCSD excitations are applie
 rotations, see its docstring); every final energy is re-checked with qiskit's StatevectorEstimator.
 
 run (from repo root):  uv run python experiments/exp05_lih/ansatze.py [--workers 8]
+        uv run python experiments/exp05_lih/ansatze.py --summary   (best start per setting, no training)
 output: results/exp05_lih_results.csv (one row per method x bond length x layers x seed),
-        results/exp05_lih_meta.json
+        results/exp05_lih_meta.json; trained angles of every run in results/runs/exp05_lih/<run>.json
 partial results are checkpointed to results/exp05_lih_partial.jsonl, so an interrupted
 run resumes where it stopped (just start it again).
 """
@@ -146,6 +147,30 @@ def task_hea(args):
     return [_vqe_row(r, "HEA", layers, seed, circ, qp, CONFIG["mu_Ha"], theta0)]
 
 
+def print_summary(rows):
+    """best of the 5 starts per bond length and depth: what a VQE user would keep (lowest energy,
+    chosen without knowing FCI), next to the spread of the starts."""
+    def num(v):
+        return float(v) if v not in ("", None) else None
+    print("\nbest start per setting (lowest energy; trained angles in results/runs/exp05_lih/<run>.json)")
+    print(f"{'R (A)':>6} {'method':>8} {'dE best':>9} {'dE median':>10} {'dE worst':>9} {'S2 best':>8} "
+          f"{'converged':>9}  best run")
+    groups = {}
+    for r in rows:
+        if r["method"] in ("UCCSD", "HEA"):
+            groups.setdefault((num(r["d_A"]), r["method"], num(r["layers"])), []).append(r)
+    for (d, method, layers), rs in sorted(groups.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or 0)):
+        rs = sorted(rs, key=lambda r: num(r["E_Ha"]))
+        de = [num(r["dE_mHa"]) for r in rs]
+        best = rs[0]
+        name = method if layers is None else f"HEA L{int(layers)}"
+        seed = num(best["seed"])
+        rid = _run_id(d, method, None if layers is None else int(layers), None if seed is None else int(seed))
+        conv = sum(str(r["converged"]) in ("True", "true", "1") for r in rs)
+        print(f"{d:>6.2f} {name:>8} {de[0]:>9.3f} {float(np.median(de)):>10.3f} {max(de):>9.3f} "
+              f"{num(best['S2']):>8.4f} {conv:>6}/{len(rs)}  {rid}")
+
+
 def _key(row):
     return (row["d_A"], row["method"], row.get("layers"), row.get("seed"))
 
@@ -158,7 +183,17 @@ def _run(job):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--summary", action="store_true", help="print the best start per setting from the saved CSV")
+    parser.add_argument("--force", action="store_true", help="run again although results already exist")
     args = parser.parse_args()
+    csv = OUT / f"{NAME}_results.csv"
+    if args.summary:
+        print_summary(runlog.load(csv))
+        return
+    if csv.exists() and not PARTIAL.exists() and not args.force:
+        print(f"results already exist ({csv.name}); nothing to do. --summary prints them, "
+              "--force runs everything again (overwrites the run logs).")
+        return
     started = time.time()
 
     done = []
@@ -196,6 +231,7 @@ def main():
     runlog.save(NAME, rows, CONFIG, started, out_dir=OUT)
     PARTIAL.unlink()
     EXP.finish()
+    print_summary(runlog.load(OUT / f"{NAME}_results.csv"))
 
 
 if __name__ == "__main__":
