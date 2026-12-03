@@ -1,0 +1,50 @@
+{
+ "name": "exp05_lih",
+ "title": "UCCSD vs hardware-efficient ansatz on LiH",
+ "description": "VQE with UCCSD (9 bond lengths, 1.0-3.0 \u00c5) and spin-penalised HEA (2, 4, 6 layers, 5 random starts, 3 bond lengths) on LiH, 10 qubits, against HF, CCSD and FCI. Research question 1.",
+ "config": {
+  "molecule": "LiH",
+  "basis": "sto3g",
+  "bond_lengths_A": [
+   1.0,
+   1.25,
+   1.5,
+   1.75,
+   2.0,
+   2.25,
+   2.5,
+   2.75,
+   3.0
+  ],
+  "hea_bond_lengths_A": [
+   1.5,
+   2.25,
+   3.0
+  ],
+  "hea_layers": [
+   2,
+   4,
+   6
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "mu_Ha": 0.1,
+  "cost": "<H> + mu <S^2> for HEA (spin penalty, best setting of exp02), <H> for UCCSD",
+  "hea_init": "uniform(-0.1, 0.1)",
+  "optimizer": "L-BFGS-B, central finite-difference gradient (batched)",
+  "maxiter": 10000,
+  "gtol": 1e-07
+ },
+ "figures": [
+  "fig_exp05_lih.png"
+ ],
+ "status": "done",
+ "started_at": "2026-12-03T18:30:38",
+ "finished_at": "2026-12-03T23:40:37",
+ "n_runs": 81
+}

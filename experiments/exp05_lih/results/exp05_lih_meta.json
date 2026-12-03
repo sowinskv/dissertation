@@ -1,0 +1,52 @@
+{
+  "experiment": "exp05_lih",
+  "config": {
+    "molecule": "LiH",
+    "basis": "sto3g",
+    "bond_lengths_A": [
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0
+    ],
+    "hea_bond_lengths_A": [
+      1.5,
+      2.25,
+      3.0
+    ],
+    "hea_layers": [
+      2,
+      4,
+      6
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "mu_Ha": 0.1,
+    "cost": "<H> + mu <S^2> for HEA (spin penalty, best setting of exp02), <H> for UCCSD",
+    "hea_init": "uniform(-0.1, 0.1)",
+    "optimizer": "L-BFGS-B, central finite-difference gradient (batched)",
+    "maxiter": 10000,
+    "gtol": 1e-07
+  },
+  "python": "3.12.0",
+  "packages": {
+    "qiskit": "2.5.2",
+    "qiskit-nature": "0.8.0",
+    "pyscf": "2.14.0",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1"
+  },
+  "git_commit": "5170fe7",
+  "runtime_s": 18599.5,
+  "rows": 81
+}
