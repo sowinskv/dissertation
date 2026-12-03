@@ -1,0 +1,41 @@
+{
+ "exp05_lih": {
+  "title": {
+   "en": "UCCSD vs hardware-efficient ansatz on LiH",
+   "pl": "UCCSD a ansatz sprzętowo wydajny (HEA) dla LiH"
+  },
+  "description": {
+   "en": "VQE with UCCSD (9 bond lengths, 1.0-3.0 Å) and spin-penalised HEA (2, 4, 6 layers, 5 random starts, 3 bond lengths) on LiH, 10 qubits, against HF, CCSD and FCI. Research question 1.",
+   "pl": "VQE z ansatzem UCCSD (9 długości wiązania, 1,0–3,0 Å) i HEA z karą spinową (2, 4, 6 warstw, 5 losowych punktów startowych, 3 długości wiązania) dla LiH, 10 kubitów, w porównaniu z HF, CCSD i FCI. Pytanie badawcze 1."
+  },
+  "config": {
+   "molecule": {"label": {"en": "molecule", "pl": "cząsteczka"}},
+   "basis": {"label": {"en": "basis", "pl": "baza"}},
+   "bond_lengths_A": {"label": {"en": "bond lengths (Å)", "pl": "długości wiązania (Å)"}},
+   "hea_bond_lengths_A": {"label": {"en": "HEA bond lengths (Å)", "pl": "długości wiązania dla HEA (Å)"}},
+   "hea_layers": {"label": {"en": "HEA layers", "pl": "warstwy HEA"}},
+   "seeds": {"label": {"en": "seeds", "pl": "ziarna"}},
+   "mu_Ha": {"label": {"en": "spin penalty μ (Ha)", "pl": "kara spinowa μ (Ha)"}},
+   "cost": {
+    "label": {"en": "cost", "pl": "funkcja kosztu"},
+    "value": {"en": "<H> + μ <S²> for HEA (spin penalty, best setting of exp02), <H> for UCCSD", "pl": "<H> + μ <S²> dla HEA (kara spinowa, najlepsze ustawienie z exp02), <H> dla UCCSD"}
+   },
+   "hea_init": {
+    "label": {"en": "HEA initial angles", "pl": "kąty początkowe HEA"},
+    "value": {"en": "uniform(−0.1, 0.1)", "pl": "jednostajnie z (−0,1; 0,1)"}
+   },
+   "optimizer": {
+    "label": {"en": "optimizer", "pl": "optymalizator"},
+    "value": {"en": "L-BFGS-B, central finite-difference gradient (batched)", "pl": "L-BFGS-B, gradient z centralnych różnic skończonych (wsadowo)"}
+   },
+   "maxiter": {"label": {"en": "max. iterations", "pl": "maks. liczba iteracji"}},
+   "gtol": {"label": {"en": "gradient tolerance", "pl": "tolerancja gradientu"}}
+  },
+  "figures": {
+   "fig_exp05_lih.png": {
+    "en": "Error vs FCI along the LiH bond for UCCSD at every bond length and spin-penalised HEA at three. (caption to be written from the results)",
+    "pl": "Błąd względem FCI wzdłuż wiązania LiH dla UCCSD w każdym punkcie i HEA z karą spinową w trzech punktach. (podpis do uzupełnienia po wynikach)"
+   }
+  }
+ }
+}

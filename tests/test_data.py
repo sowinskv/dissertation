@@ -36,6 +36,9 @@ def test_splits_match_the_experiments():
     exp04 = _load("exp04_hardware/hardware.py").CONFIG
     assert s["exp04 simulator"] == exp04["bond_lengths_A"]
     assert s["exp04 hardware"] == exp04["hardware_bond_lengths_A"]
+    exp05 = _load("exp05_lih/ansatze.py").CONFIG
+    assert s["next: LiH"] == exp05["bond_lengths_A"]
+    assert set(exp05["hea_bond_lengths_A"]) <= set(exp05["bond_lengths_A"])
 
 
 @pytest.mark.parametrize("mol,d", [("H2", 0.735), ("H4", 1.5)])
