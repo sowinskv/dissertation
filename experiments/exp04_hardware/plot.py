@@ -33,6 +33,7 @@ def tr(en, pl):
 
 ARMS = [("raw", tr("raw", "bez korekcji"), ":"), ("readout", tr("readout mitigation", "korekcja odczytu"), "--"),
         ("readout_zne", tr("readout mitigation + ZNE", "korekcja odczytu + ZNE"), "-")]
+HW_MARKERS = {"raw": "o", "readout": "s", "readout_zne": "D"}   # hardware runs, one shape per variant
 METHODS = [("UCCSD", "UCCSD", "VQE-UCCSD"), ("HEA_L2", "HEA", tr("VQE-HEA, 2 layers", "VQE-HEA, 2 warstwy"))]
 ERR = tr("error vs FCI, mHa", "błąd względem FCI, mHa")
 
@@ -66,10 +67,10 @@ def fig_noise(rows):
                     markerfacecolor=c, markeredgecolor=t["surface"], zorder=3)
             ends.append((mean[-1], {"raw": tr("raw", "bez korekcji"), "readout": tr("readout", "odczyt"),
                                     "readout_zne": tr("readout + ZNE", "odczyt + ZNE")}[arm]))
-            if hw:
+            if hw:   # one hollow marker shape per variant
                 dh, vh = by_d(hw, method, f"dE_{arm}_mHa")
-                ax.plot(dh, [v.mean() for v in vh], ls="none", marker="o", markersize=6, markerfacecolor="none",
-                        markeredgecolor=c, markeredgewidth=1.3, zorder=4)
+                ax.plot(dh, [v.mean() for v in vh], ls="none", color=c, marker=HW_MARKERS[arm], markersize=6,
+                        markerfacecolor=t["surface"], markeredgecolor=c, markeredgewidth=1.3, zorder=4)
         ax.set_xlabel(tr("Bond length R (Å)", "Długość wiązania R (Å)"))
         ax.set_xticks([0.5, 1.0, 1.5, 2.0, 2.5])
         ps.number_axis(ax, "x", decimals=1)
@@ -82,18 +83,21 @@ def fig_noise(rows):
     fig.subplots_adjust(wspace=0.55)
     key = [Line2D([], [], color=t["ink_2"], ls=ls, lw=1.6, label=label) for _, label, ls in ARMS]
     if hw:
-        key.append(Line2D([], [], ls="none", marker="o", markerfacecolor="none", markeredgecolor=t["ink_2"],
-                          markersize=6, label=tr(f"IBM hardware ({hw[0]['backend']})", f"procesor IBM ({hw[0]['backend']})")))
+        key += [Line2D([], [], ls="none", marker=HW_MARKERS[arm], markerfacecolor=t["surface"],
+                       markeredgecolor=t["ink_2"], markeredgewidth=1.3, markersize=6,
+                       label=tr(f"{hw[0]['backend']}, {short}", f"{hw[0]['backend']}, {short}"))
+                for arm, short in (("raw", tr("raw", "bez korekcji")), ("readout", tr("readout", "odczyt")),
+                                   ("readout_zne", tr("readout + ZNE", "odczyt + ZNE")))]
     ps.header(fig, tr("Energy error of trained H₂ circuits on a noisy IBM processor, with and without error mitigation",
                       "Błąd energii obwodów H₂ na zaszumionym procesorze IBM"),
-              key=key)
+              key=key, key_cols=3)
     shots = int(sim[0]["shots"])
     if not PL:
         ps.footer(fig, f"H₂, STO-3G, 2 qubits. Noisy simulator of IBM {backend.replace('fake_', '').title()} "
                        f"(calibration noise model), {shots} shots per circuit, lines: mean of 5 shot seeds, bars: all 5. "
                        "ZNE: two-qubit gates folded ×1, ×3, ×5, linear fit to zero noise. Dotted: chemical accuracy, ±1.6 mHa."
                        + (f" Hollow circles: one run on {hw[0]['backend']} ({hw[0]['date']}, qubits {hw[0]['qubits']}, "
-                          f"same shots), one circle per variant." if hw else ""))
+                          f"same shots): hollow circle raw, square readout, diamond readout + ZNE." if hw else ""))
     ps.save(fig, OUT / f"fig_exp04_h2_noise{SUFFIX}")
 
 
