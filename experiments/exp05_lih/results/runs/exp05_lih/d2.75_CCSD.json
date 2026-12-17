@@ -1,0 +1,17 @@
+{
+ "run_id": "d2.75_CCSD",
+ "params": {
+  "d_A": 2.75,
+  "method": "CCSD"
+ },
+ "reference": -7.809162297675161,
+ "status": "done",
+ "started_at": "2026-12-03T23:35:37",
+ "metrics": {
+  "E_Ha": -7.809102412163853,
+  "dE_mHa": 0.059885511308088724,
+  "hf_weight": 0.7941145569886109
+ },
+ "finished_at": "2026-12-03T23:35:37",
+ "duration_s": 0.0
+}

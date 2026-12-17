@@ -1,0 +1,17 @@
+{
+ "run_id": "d1.00_FCI",
+ "params": {
+  "d_A": 1.0,
+  "method": "FCI"
+ },
+ "reference": -7.784460280031223,
+ "status": "done",
+ "started_at": "2026-12-03T23:32:00",
+ "metrics": {
+  "E_Ha": -7.784460280031223,
+  "dE_mHa": 0.0,
+  "hf_weight": 0.9818914631116388
+ },
+ "finished_at": "2026-12-03T23:32:00",
+ "duration_s": 0.0
+}

@@ -12,7 +12,7 @@ the rules this module encodes (so individual plot scripts don't have to):
   - quiet chrome: black left/bottom axis lines, horizontal hairline grid, no box
   - a centred header (title in regular weight, subtitle, key) and footer, like the notebook pages
   - english labels in sentence case, kept minimal; decimal point by default
-    (decimal_comma=True switches to polish)
+    (decimal_comma=True switches to polish: decimal comma and the polish method names)
   - type: Arimo (bundled in assets/fonts, same letter widths as Helvetica), so the PDF looks the
     same on every machine; sub- and superscripts (H₂, 10⁻³) are drawn with mathtext in that font
 
@@ -73,6 +73,9 @@ FONT_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 FONT = "Arimo"
 TEXT_WIDTH_IN = 6.3   # A4 text width with ~2.5 cm margins
 CHEM_ACC_MHA = 1.6    # chemical accuracy in mHa
+
+# method names in the polish (thesis) figures; methods not listed keep their label
+LABELS_PL = {"FCI": "FCI (dokładna)", "QNN-cond": "warunkowa QNN", "GP": "proces gaussowski"}
 
 _state = {"decimal_comma": False}
 
@@ -145,7 +148,8 @@ def style(method):
     m = METHODS[method]
     c = m["color"]
     color = SLOTS[c] if isinstance(c, int) else theme()[c]
-    return {"color": color, "marker": m["marker"], "ls": m["ls"], "label": m["label"]}
+    label = LABELS_PL.get(method, m["label"]) if _state["decimal_comma"] else m["label"]
+    return {"color": color, "marker": m["marker"], "ls": m["ls"], "label": label}
 
 
 def color(method):

@@ -1,0 +1,17 @@
+{
+ "run_id": "d1.50_HF",
+ "params": {
+  "d_A": 1.5,
+  "method": "HF"
+ },
+ "reference": -7.882362286798725,
+ "status": "done",
+ "started_at": "2026-12-03T23:33:23",
+ "metrics": {
+  "E_Ha": -7.863357621535113,
+  "dE_mHa": 19.004665263611997,
+  "hf_weight": 0.9773411201534632
+ },
+ "finished_at": "2026-12-03T23:33:23",
+ "duration_s": 0.0
+}
