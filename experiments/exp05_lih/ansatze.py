@@ -72,7 +72,7 @@ EXP = tracking.Experiment(
     description="VQE with UCCSD (9 bond lengths, 1.0-3.0 Å) and spin-penalised HEA (2, 4, 6 layers, "
                 "5 random starts, 3 bond lengths) on LiH, 10 qubits, against HF, CCSD and FCI. "
                 "Research question 1.",
-    config=CONFIG, root=OUT / "runs", figures=["fig_exp05_lih.png"])
+    config=CONFIG, root=OUT / "runs", figures=["fig_exp05_lih.png", "fig_exp05_cost_h4_lih.png"])
 
 
 def lih(r):

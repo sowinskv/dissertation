@@ -41,7 +41,8 @@
   "gtol": 1e-07
  },
  "figures": [
-  "fig_exp05_lih.png"
+  "fig_exp05_lih.png",
+  "fig_exp05_cost_h4_lih.png"
  ],
  "status": "done",
  "started_at": "2026-12-03T18:30:38",
