@@ -13,3 +13,5 @@ experiments/*/results/*_partial.jsonl
 # assistant context, kept local only
 CLAUDE.md
 .claude/
+# documents generated with Claude (reports), not part of the code
+Claude outputs/
